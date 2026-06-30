@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3D6B50">
+<title>CuriousQuit</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="CuriousQuit">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:#F7F5F0;color:#1A2F23;-webkit-font-smoothing:antialiased}
+@media all and (display-mode:standalone){
+  body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;background:#E8F0EB;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;background:#D4956A;cursor:pointer;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.app{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative}
+.screen{padding:16px 20px;min-height:100vh;min-height:100dvh}
+
+@keyframes breathe{
+  0%,100%{transform:scale(1);border-radius:42% 58% 52% 48%/45% 55% 45% 55%}
+  50%{transform:scale(1.15);border-radius:55% 45% 48% 52%/52% 48% 55% 45%}
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes progressFill{from{width:0}to{width:100%}}
+
+.fade-up{animation:fadeUp .5s ease forwards}
+.slide-in{animation:slideIn .4s ease forwards}
+.blob{animation:breathe 4s ease-in-out infinite}
+.pulse-text{animation:pulse 3s ease infinite}
+
+.serif{font-family:'DM Serif Display',Georgia,serif}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 3px rgba(26,47,35,.06)}
+.btn{border:none;font-family:'Inter',sans-serif;font-weight:500;cursor:pointer;transition:all .2s;letter-spacing:.01em;display:inline-flex;align-items:center;justify-content:center}
+.btn-primary{background:#3D6B50;color:#fff;padding:14px 24px;border-radius:14px;font-size:16px;width:100%}
+.btn-amber{background:#D4956A;color:#fff;padding:14px 24px;border-radius:14px;font-size:16px;width:100%}
+.btn-outline{background:transparent;color:#3D6B50;border:1.5px solid #3D6B50;padding:12px 24px;border-radius:12px;font-size:15px;width:100%}
+.btn-ghost{background:transparent;color:#3D6B50;padding:12px 24px;border-radius:12px;font-size:15px;width:100%;border:none}
+.btn-soft{background:#E8F0EB;color:#1A2F23;padding:12px 24px;border-radius:12px;font-size:15px;width:100%;border:none}
+.btn:disabled{opacity:.45;cursor:default}
+.btn-sm{padding:8px 16px;font-size:13px;border-radius:8px;width:auto}
+
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:24px}
+.dot{height:8px;border-radius:4px;transition:all .3s}
+.dot-active{width:24px;background:#3D6B50}
+.dot-inactive{width:8px;background:#E8F0EB}
+.dot-done{width:8px;background:#3D6B50}
+
+.trigger-chip{padding:12px 14px;border-radius:12px;border:1.5px solid #E8F0EB;background:#fff;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:8px;font-size:14px}
+.trigger-chip.selected{border-color:#3D6B50;background:#E8F0EB;font-weight:500}
+
+.body-map{position:relative;width:100%;max-width:220px;height:320px;margin:0 auto}
+.body-zone{position:absolute;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:rgba(61,107,80,.15);border:2px solid transparent;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center}
+.body-zone.selected{background:#D4956A;border-color:#D4956A}
+
+.progress-bar{width:100%;height:4px;background:#E8F0EB;border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,#7BA98F,#D4956A);transition:width .1s linear}
+
+.cta-card{background:linear-gradient(135deg,#3D6B50,#7BA98F);border-radius:20px;padding:28px 24px;margin-bottom:16px;cursor:pointer;position:relative;overflow:hidden}
+
+.close-btn{background:none;border:none;font-size:22px;color:#6B7F73;cursor:pointer;padding:4px}
+
+.stat-card{text-align:center;padding:16px}
+.stat-num{font-size:32px;line-height:1.1}
+.stat-label{font-size:12px;color:#6B7F73;margin-top:4px}
+
+.entry-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+.emotion-chip{padding:14px 8px;border-radius:12px;border:1.5px solid #E8F0EB;background:#fff;cursor:pointer;text-align:center;transition:all .2s}
+.emotion-chip.selected{border-color:#D4956A;background:#F0DFD0}
+
+.text-muted{color:#6B7F73}
+.text-sage{color:#3D6B50}
+.text-amber{color:#D4956A}
+.text-forest{color:#1A2F23}
+.text-white{color:#fff}
+.bg-mist{background:#E8F0EB}
+
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+// ─── Data ──────────────────────────────────────────
+const TRIGGERS=[
+  {id:"stress",label:"Stress",icon:"⚡"},{id:"coffee",label:"Café",icon:"☕"},
+  {id:"social",label:"Pausa social",icon:"👥"},{id:"boredom",label:"Tédio",icon:"😶"},
+  {id:"meal",label:"Após refeição",icon:"🍽"},{id:"anxiety",label:"Ansiedade",icon:"🌀"},
+  {id:"driving",label:"A conduzir",icon:"🚗"},{id:"alcohol",label:"Álcool",icon:"🍷"},
+  {id:"wakeup",label:"Ao acordar",icon:"🌅"},{id:"habit",label:"Puro hábito",icon:"🔁"}
+];
+const BODY_ZONES=[
+  {id:"chest",label:"Peito",x:50,y:35,q:"É um aperto? Uma pressão? Tem contornos definidos ou é difuso?"},
+  {id:"throat",label:"Garganta",x:50,y:22,q:"Sentes um nó? Uma secura? Algo que quer sair?"},
+  {id:"hands",label:"Mãos",x:18,y:55,q:"Sentes inquietação? Os dedos querem mexer-se?"},
+  {id:"stomach",label:"Estômago",x:50,y:48,q:"É um vazio? Uma agitação? Consegues distingui-lo de fome?"},
+  {id:"head",label:"Cabeça",x:50,y:10,q:"É uma pressão? Um zumbido? Pensamentos acelerados?"},
+  {id:"jaw",label:"Mandíbula",x:50,y:16,q:"Estás a cerrar os dentes? Sentes tensão nos músculos da face?"}
+];
+const EMOTIONS=[
+  {id:"relieved",label:"Aliviado",icon:"😌"},{id:"proud",label:"Orgulhoso",icon:"💪"},
+  {id:"neutral",label:"Neutro",icon:"😐"},{id:"tough",label:"Ainda difícil",icon:"😤"},
+  {id:"curious",label:"Curioso",icon:"🔍"},{id:"surprised",label:"Surpreendido",icon:"😲"}
+];
+const PROMPTS=[
+  "Quando beberes o próximo café, repara no sabor durante 5 segundos. Só isso.",
+  "Dos cigarros de ontem, qual foi o que te deu menos prazer?",
+  "Hoje, quando sentires vontade de fumar, pergunta ao desejo: 'O que é que tu realmente queres?'",
+  "Repara nas tuas mãos agora. Estão calmas ou inquietas?",
+  "Da próxima vez que fumares, presta atenção ao terceiro trago. É diferente do primeiro?",
+  "Experimenta cheirar a tua manga depois de fumar. Só observa.",
+  "Consegues identificar o momento exato em que o desejo começa?",
+  "Hoje, antes de acender, espera 10 segundos. Observa o que acontece ao desejo.",
+  "Repara: o desejo é uma sensação física ou um pensamento? Ou ambos?",
+  "Quando o desejo vier, tenta descrevê-lo como se explicasses a alguém que nunca fumou."
+];
+const TASTES=[
+  {id:"chemical",label:"Químico"},{id:"bitter",label:"Amargo"},{id:"harsh",label:"Áspero"},
+  {id:"nothing",label:"Sem sabor"},{id:"ok",label:"Ok"},{id:"good",label:"Bom"}
+];
+const SMELLS=[
+  {id:"bad",label:"Desagradável"},{id:"strong",label:"Forte"},
+  {id:"nothing",label:"Não reparei"},{id:"ok",label:"Normal"}
+];
+
+// ─── Storage ───────────────────────────────────────
+const SK="curiousquit-data";
+function load(){try{const d=localStorage.getItem(SK);return d?JSON.parse(d):{profile:{name:"",triggers:[],startDate:null,onboarded:false},smokeLogs:[],cravingSurfs:[]}}catch(e){return{profile:{name:"",triggers:[],startDate:null,onboarded:false},smokeLogs:[],cravingSurfs:[]}}}
+function save(d){try{localStorage.setItem(SK,JSON.stringify(d))}catch(e){}}
+
+let data=load();
+const $=id=>document.getElementById(id);
+const app=document.getElementById("app");
+
+// ─── Helpers ───────────────────────────────────────
+function dots(total,current){
+  return `<div class="dots">${Array.from({length:total}).map((_,i)=>
+    `<div class="dot ${i===current?'dot-active':i<current?'dot-done':'dot-inactive'}"></div>`
+  ).join('')}</div>`;
+}
+function blob(size=80,dur=4,label=""){
+  return `<div style="display:flex;flex-direction:column;align-items:center;gap:16px">
+    <div class="blob" style="width:${size}px;height:${size}px;border-radius:42% 58% 52% 48%/45% 55% 45% 55%;background:radial-gradient(circle at 40% 40%,#7BA98F,#3D6B50);animation-duration:${dur}s;opacity:.8"></div>
+    ${label?`<p class="pulse-text" style="font-size:13px;color:#6B7F73">${label}</p>`:''}
+  </div>`;
+}
+function bodySVG(){
+  return `<svg viewBox="0 0 100 160" style="width:100%;height:100%">
+    <ellipse cx="50" cy="18" rx="12" ry="14" fill="#E8F0EB" stroke="#7BA98F" stroke-width="1"/>
+    <rect x="45" y="31" width="10" height="8" fill="#E8F0EB" stroke="#7BA98F" stroke-width=".5"/>
+    <path d="M30 39Q30 38 35 36L65 36Q70 38 70 39L72 90Q72 95 65 95L35 95Q28 95 28 90Z" fill="#E8F0EB" stroke="#7BA98F" stroke-width="1"/>
+    <path d="M30 42Q20 50 15 70Q12 78 16 80Q20 78 22 70Q26 55 30 50" fill="#E8F0EB" stroke="#7BA98F" stroke-width="1"/>
+    <path d="M70 42Q80 50 85 70Q88 78 84 80Q80 78 78 70Q74 55 70 50" fill="#E8F0EB" stroke="#7BA98F" stroke-width="1"/>
+    <path d="M35 95L32 135Q31 140 36 140L42 140Q45 140 45 136L45 95" fill="#E8F0EB" stroke="#7BA98F" stroke-width="1"/>
+    <path d="M55 95L55 136Q55 140 58 140L64 140Q69 140 68 135L65 95" fill="#E8F0EB" stroke="#7BA98F" stroke-width="1"/>
+  </svg>`;
+}
+function fmtDate(iso){
+  const d=new Date(iso),now=new Date(),t=d.toDateString(),
+    y=new Date(now);y.setDate(y.getDate()-1);
+  const hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');
+  if(t===now.toDateString())return `Hoje, ${hh}:${mm}`;
+  if(t===y.toDateString())return `Ontem, ${hh}:${mm}`;
+  return `${d.getDate()}/${d.getMonth()+1}, ${hh}:${mm}`;
+}
+function trigLabel(id){return TRIGGERS.find(t=>t.id===id)?.label||id}
+function emotObj(id){return EMOTIONS.find(e=>e.id===id)}
+
+// ─── Screens ───────────────────────────────────────
+
+// -- Onboarding --
+let obStep=0, obName="", obTriggers=[];
+
+function renderOnboarding(){
+  if(obStep===0) return renderOBWelcome();
+  if(obStep===1) return renderOBName();
+  if(obStep===2) return renderOBTriggers();
+  if(obStep===3) return renderOBPhilosophy();
+}
+
+function renderOBWelcome(){
+  app.innerHTML=`<div class="screen" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
+    <div class="fade-up">
+      ${blob(80,4)}
+      <h1 class="serif" style="font-size:32px;margin:32px 0 12px">CuriousQuit</h1>
+      <p style="font-size:16px;color:#6B7F73;line-height:1.6;max-width:300px;margin:0 auto 8px">Esta app não te vai dizer para não fumares.</p>
+      <p style="font-size:15px;color:#6B7F73;line-height:1.6;max-width:300px;margin:0 auto 40px">Vai ajudar-te a observar o que realmente acontece quando fumas — e deixar o teu cérebro decidir o resto.</p>
+      <button class="btn btn-primary" onclick="obStep=1;renderOnboarding()">Começar</button>
+    </div>
+  </div>`;
+}
+
+function renderOBName(){
+  app.innerHTML=`<div class="screen fade-up" style="padding-top:60px">
+    ${dots(3,0)}
+    <h2 class="serif" style="font-size:26px;margin-bottom:8px">Como te chamas?</h2>
+    <p style="font-size:14px;color:#6B7F73;margin-bottom:32px">Para podermos falar contigo, não sobre ti.</p>
+    <input id="nameInput" type="text" value="${obName}" placeholder="O teu nome" style="width:100%;padding:14px 16px;font-size:16px;font-family:Inter,sans-serif;border:1.5px solid #E8F0EB;border-radius:12px;outline:none;background:#fff;color:#1A2F23;margin-bottom:32px">
+    <button id="nameBtn" class="btn btn-primary" ${obName?'':'disabled'}>Continuar</button>
+  </div>`;
+  const inp=$('nameInput'),btn=$('nameBtn');
+  inp.addEventListener('input',()=>{obName=inp.value.trim();btn.disabled=!obName});
+  btn.addEventListener('click',()=>{if(obName){obStep=2;renderOnboarding()}});
+  inp.focus();
+}
+
+function renderOBTriggers(){
+  app.innerHTML=`<div class="screen fade-up" style="padding-top:40px">
+    ${dots(3,1)}
+    <h2 class="serif" style="font-size:24px;margin-bottom:8px">Quais são os teus gatilhos?</h2>
+    <p style="font-size:14px;color:#6B7F73;margin-bottom:24px">Escolhe até 5 situações que mais te levam a fumar.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:32px">
+      ${TRIGGERS.map(t=>`<div class="trigger-chip ${obTriggers.includes(t.id)?'selected':''}" data-id="${t.id}">
+        <span style="font-size:18px">${t.icon}</span><span>${t.label}</span>
+      </div>`).join('')}
+    </div>
+    <button id="trigBtn" class="btn btn-primary" ${obTriggers.length?'':'disabled'}>Continuar (${obTriggers.length}/5)</button>
+  </div>`;
+  document.querySelectorAll('.trigger-chip').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const id=el.dataset.id;
+      if(obTriggers.includes(id))obTriggers=obTriggers.filter(x=>x!==id);
+      else if(obTriggers.length<5)obTriggers.push(id);
+      renderOBTriggers();
+    });
+  });
+  $('trigBtn').addEventListener('click',()=>{if(obTriggers.length){obStep=3;renderOnboarding()}});
+}
+
+function renderOBPhilosophy(){
+  const items=["Não vais contar dias sem fumar.","Não vais sentir culpa se fumares.","Vais prestar atenção — e deixar o teu cérebro aprender que o cigarro já não vale o que promete."];
+  app.innerHTML=`<div class="screen fade-up" style="padding-top:50px;text-align:center">
+    ${dots(3,2)}
+    <div style="font-size:48px;margin-bottom:24px">🔍</div>
+    <h2 class="serif" style="font-size:24px;margin-bottom:20px">O teu único trabalho é observar</h2>
+    <div style="text-align:left;max-width:320px;margin:0 auto">
+      ${items.map((t,i)=>`<div class="slide-in" style="display:flex;gap:12px;margin-bottom:16px;animation-delay:${i*.15}s;animation-fill-mode:backwards">
+        <div style="width:6px;min-height:6px;border-radius:3px;background:${i===2?'#D4956A':'#7BA98F'};margin-top:8px;flex-shrink:0"></div>
+        <p style="font-size:15px;line-height:1.6">${t}</p>
+      </div>`).join('')}
+    </div>
+    <div style="margin-top:40px">
+      <button class="btn btn-amber" onclick="completeOnboarding()">Estou pronto para observar</button>
+    </div>
+  </div>`;
+}
+
+function completeOnboarding(){
+  data.profile={name:obName,triggers:obTriggers,startDate:new Date().toISOString(),onboarded:true};
+  save(data);
+  renderHome();
+}
+
+// -- Home / Dashboard --
+function renderHome(){
+  const p=data.profile,today=new Date().toDateString();
+  const todaySurfs=data.cravingSurfs.filter(s=>new Date(s.date).toDateString()===today).length;
+  const todaySmokes=data.smokeLogs.filter(s=>new Date(s.date).toDateString()===today).length;
+  const totalSurfs=data.cravingSurfs.length, totalSmokes=data.smokeLogs.length;
+  const avgSat=totalSmokes?(data.smokeLogs.reduce((s,l)=>s+l.satisfaction,0)/totalSmokes).toFixed(1):"—";
+  const avgDes=totalSmokes?(data.smokeLogs.reduce((s,l)=>s+l.desireBefore,0)/totalSmokes).toFixed(1):"—";
+  const disc=totalSmokes?Math.round(data.smokeLogs.filter(l=>l.satisfaction<l.desireBefore).length/totalSmokes*100):0;
+  const surfRate=totalSurfs?Math.round(data.cravingSurfs.filter(s=>s.intensityChange==="changed").length/totalSurfs*100):0;
+  const prompt=PROMPTS[Math.floor(Date.now()/86400000)%PROMPTS.length];
+
+  let metrics="";
+  if(totalSmokes>0||totalSurfs>0){
+    metrics=`<div class="card" style="margin-bottom:16px">
+      <p style="font-size:13px;color:#6B7F73;font-weight:500;margin-bottom:16px;text-transform:uppercase;letter-spacing:.5px">O que o teu cérebro está a aprender</p>
+      ${totalSmokes>0?`
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+          <span style="font-size:14px">Expectativa média</span>
+          <span style="font-size:14px;color:#D4956A;font-weight:600">${avgDes}/10</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+          <span style="font-size:14px">Satisfação real média</span>
+          <span style="font-size:14px;color:#3D6B50;font-weight:600">${avgSat}/10</span>
+        </div>
+        ${disc>0?`<div style="background:#E8F0EB;border-radius:10px;padding:10px 14px;margin-bottom:12px">
+          <p style="font-size:13px;color:#3D6B50;line-height:1.5">Em ${disc}% dos cigarros, a satisfação ficou abaixo da expectativa. O desencanto está a acontecer.</p>
+        </div>`:''}
+      `:''}
+      ${totalSurfs>0?`<div style="display:flex;justify-content:space-between">
+        <span style="font-size:14px">Desejos que diminuíram ao observar</span>
+        <span style="font-size:14px;color:#3D6B50;font-weight:600">${surfRate}%</span>
+      </div>`:''}
+    </div>`;
+  }
+
+  app.innerHTML=`<div class="screen" style="padding-bottom:100px">
+    <!-- Header -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+      <div>
+        <p style="font-size:13px;color:#6B7F73;margin-bottom:2px">Olá,</p>
+        <h1 class="serif" style="font-size:28px">${p.name}</h1>
+      </div>
+      <div onclick="renderHistory()" style="width:40px;height:40px;border-radius:12px;background:#E8F0EB;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px">📋</div>
+    </div>
+
+    <!-- Main CTA -->
+    <div class="cta-card" onclick="startCraving()">
+      <div class="blob" style="position:absolute;right:-20px;top:-20px;width:120px;height:120px;background:rgba(255,255,255,.1);animation-duration:6s"></div>
+      <h2 class="serif" style="font-size:22px;color:#fff;margin-bottom:6px;position:relative">Sinto um desejo</h2>
+      <p style="font-size:14px;color:rgba(255,255,255,.8);position:relative">Toca para surfar o desejo com curiosidade</p>
+    </div>
+
+    <!-- Smoke CTA -->
+    <div class="card" style="padding:16px 20px;margin-bottom:24px;cursor:pointer;display:flex;align-items:center;justify-content:space-between" onclick="startSmoke()">
+      <div>
+        <p style="font-size:15px;font-weight:500">Fumar com atenção</p>
+        <p style="font-size:13px;color:#6B7F73">Registar um cigarro consciente</p>
+      </div>
+      <span style="font-size:20px">🔍</span>
+    </div>
+
+    <!-- Daily prompt -->
+    <div class="card" style="margin-bottom:16px;border-left:3px solid #D4956A">
+      <p style="font-size:11px;color:#D4956A;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Curiosidade do dia</p>
+      <p style="font-size:14px;line-height:1.6">${prompt}</p>
+    </div>
+
+    <!-- Today stats -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div class="card stat-card">
+        <div class="serif stat-num text-sage">${todaySurfs}</div>
+        <div class="stat-label">Desejos surfados hoje</div>
+      </div>
+      <div class="card stat-card">
+        <div class="serif stat-num text-amber">${todaySmokes}</div>
+        <div class="stat-label">Cigarros conscientes hoje</div>
+      </div>
+    </div>
+
+    ${metrics}
+
+    <!-- Totals -->
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-around;text-align:center">
+        <div>
+          <div class="serif stat-num text-sage">${totalSurfs}</div>
+          <div class="stat-label">Total surfados</div>
+        </div>
+        <div style="width:1px;background:#E8F0EB"></div>
+        <div>
+          <div class="serif stat-num text-amber">${totalSmokes}</div>
+          <div class="stat-label">Total conscientes</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:24px">
+      <button onclick="resetData()" style="background:none;border:none;font-size:12px;color:#6B7F73;cursor:pointer;text-decoration:underline;opacity:.6">Recomeçar (apagar todos os dados)</button>
+    </div>
+  </div>`;
+}
+
+// -- Craving Flow --
+let crStep=0, crZone=null, crChange=null, crEmotion=null, crTimer=null;
+
+function startCraving(){crStep=0;crZone=null;crChange=null;crEmotion=null;renderCraving()}
+
+function renderCraving(){
+  if(crStep===0) renderCR0();
+  else if(crStep===1) renderCR1();
+  else if(crStep===2) renderCR2();
+  else if(crStep===3) renderCR3();
+  else if(crStep===4) renderCR4();
+}
+
+function crHeader(){
+  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <p style="font-size:12px;color:#6B7F73;text-transform:uppercase;letter-spacing:1px">Surfar o desejo</p>
+    <button class="close-btn" onclick="renderHome()">✕</button>
+  </div>${dots(5,crStep)}`;
+}
+
+function renderCR0(){
+  app.innerHTML=`<div class="screen">
+    ${crHeader()}
+    <div class="fade-up" style="text-align:center;padding-top:24px">
+      ${blob(100,5)}
+      <h2 class="serif" style="font-size:24px;margin:32px 0 12px">Estás a sentir um desejo</h2>
+      <p style="font-size:15px;color:#6B7F73;line-height:1.6;max-width:300px;margin:0 auto 40px">Isso é normal — é o teu cérebro a fazer o que aprendeu. Vamos olhar para isto juntos?</p>
+      <button class="btn btn-primary" style="margin-bottom:12px" onclick="crStep=1;renderCraving()">Vamos lá</button>
+      <button class="btn btn-ghost" onclick="startSmoke()">Quero fumar com atenção</button>
+    </div>
+  </div>`;
+}
+
+function renderCR1(){
+  app.innerHTML=`<div class="screen">
+    ${crHeader()}
+    <div class="fade-up" style="text-align:center">
+      <h2 class="serif" style="font-size:22px;margin-bottom:8px">Onde sentes o desejo?</h2>
+      <p style="font-size:14px;color:#6B7F73;margin-bottom:16px">Toca na zona do corpo onde o sentes com mais intensidade.</p>
+      <div class="body-map">
+        ${bodySVG()}
+        ${BODY_ZONES.map(z=>`<div class="body-zone ${crZone?.id===z.id?'selected':''}" style="left:${z.x}%;top:${z.y}%" data-zone="${z.id}">
+          ${crZone?.id===z.id?'<div style="width:10px;height:10px;border-radius:50%;background:#fff"></div>':''}
+        </div>`).join('')}
+      </div>
+      <div id="zoneInfo"></div>
+    </div>
+  </div>`;
+  document.querySelectorAll('.body-zone').forEach(el=>{
+    el.addEventListener('click',()=>{
+      crZone=BODY_ZONES.find(z=>z.id===el.dataset.zone);
+      renderCR1();
+    });
+  });
+  if(crZone){
+    $('zoneInfo').innerHTML=`<div class="fade-up" style="margin-top:16px">
+      <div class="card" style="background:#E8F0EB;text-align:left">
+        <p style="font-size:14px;color:#3D6B50;font-weight:500;margin-bottom:4px">${crZone.label}</p>
+        <p style="font-size:14px;line-height:1.5">${crZone.q}</p>
+      </div>
+      <div style="margin-top:20px"><button class="btn btn-primary" onclick="crStep=2;renderCraving()">Observar esta sensação</button></div>
+    </div>`;
+  }
+}
+
+function renderCR2(){
+  let elapsed=0;
+  app.innerHTML=`<div class="screen">
+    ${crHeader()}
+    <div class="fade-up" style="text-align:center;padding-top:16px">
+      ${blob(140,6,"Respira e observa...")}
+      <h2 class="serif" style="font-size:22px;margin:32px 0 12px">Fica com a sensação</h2>
+      <p style="font-size:15px;color:#6B7F73;line-height:1.6;max-width:300px;margin:0 auto">Não tentes empurrá-la para longe. Só observa. Está a mudar? A crescer? A encolher?</p>
+      <div style="margin-top:32px">
+        <div class="progress-bar"><div class="progress-fill" id="timerBar" style="width:0%"></div></div>
+        <p style="font-size:13px;color:#6B7F73;margin-top:12px" id="timerLabel">Observação em curso...</p>
+        <button class="btn btn-ghost btn-sm" style="margin-top:16px" onclick="clearInterval(crTimer);crStep=3;renderCraving()">Avançar</button>
+      </div>
+    </div>
+  </div>`;
+  crTimer=setInterval(()=>{
+    elapsed+=100;
+    const pct=Math.min(elapsed/30000*100,100);
+    const bar=$('timerBar');
+    if(bar)bar.style.width=pct+'%';
+    if(elapsed>=10000&&elapsed<10200){const l=$('timerLabel');if(l)l.textContent="Nota se a intensidade mudou..."}
+    if(elapsed>=20000&&elapsed<20200){const l=$('timerLabel');if(l)l.textContent="Estás a fazer algo difícil e corajoso."}
+    if(elapsed>=30000){clearInterval(crTimer);crStep=3;renderCraving()}
+  },100);
+}
+
+function renderCR3(){
+  const opts=[{id:"stronger",label:"Mais forte",icon:"📈"},{id:"same",label:"Igual",icon:"➡️"},{id:"changed",label:"Já mudou",icon:"📉"}];
+  app.innerHTML=`<div class="screen">
+    ${crHeader()}
+    <div class="fade-up" style="text-align:center;padding-top:24px">
+      <h2 class="serif" style="font-size:22px;margin-bottom:8px">O desejo mudou?</h2>
+      <p style="font-size:14px;color:#6B7F73;margin-bottom:32px">Compara com o que sentias antes de observar.</p>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${opts.map(o=>`<div class="trigger-chip" style="padding:16px 20px;cursor:pointer" data-change="${o.id}">
+          <span style="font-size:20px">${o.icon}</span><span style="font-size:15px">${o.label}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+  document.querySelectorAll('[data-change]').forEach(el=>{
+    el.addEventListener('click',()=>{crChange=el.dataset.change;crStep=4;renderCraving()});
+  });
+}
+
+function renderCR4(){
+  let msg;
+  if(crChange==="stronger")msg="Às vezes cresce antes de passar. O importante é que observaste — em vez de reagir automaticamente.";
+  else if(crChange==="same")msg="Mesmo sem mudar, tu ficaste com ele sem reagir. Isso é treino real.";
+  else msg="Provaste a ti mesmo que um desejo não é permanente. Ele muda — por si só.";
+
+  app.innerHTML=`<div class="screen">
+    ${crHeader()}
+    <div class="fade-up" style="text-align:center;padding-top:16px">
+      <p style="font-size:15px;line-height:1.6;max-width:300px;margin:0 auto 8px">${msg}</p>
+      <p style="font-size:14px;color:#6B7F73;line-height:1.5;max-width:300px;margin:0 auto 24px">Há uma pequena alegria em deixar ir um desejo sem reagir a ele. Como te sentes?</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:24px">
+        ${EMOTIONS.map(e=>`<div class="emotion-chip ${crEmotion===e.id?'selected':''}" data-emo="${e.id}">
+          <div style="font-size:22px;margin-bottom:4px">${e.icon}</div>
+          <div style="font-size:12px">${e.label}</div>
+        </div>`).join('')}
+      </div>
+      <button id="crSaveBtn" class="btn btn-amber" ${crEmotion?'':'disabled'} onclick="saveCraving()">Registar este momento</button>
+    </div>
+  </div>`;
+  document.querySelectorAll('[data-emo]').forEach(el=>{
+    el.addEventListener('click',()=>{crEmotion=el.dataset.emo;renderCR4()});
+  });
+}
+
+function saveCraving(){
+  data.cravingSurfs.push({id:Date.now().toString(),date:new Date().toISOString(),bodyZone:crZone?.id||"unknown",intensityChange:crChange,emotion:crEmotion});
+  save(data);
+  app.innerHTML=`<div class="screen" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
+    <div class="fade-up">
+      <div style="font-size:56px;margin-bottom:24px">🌊</div>
+      <h2 class="serif" style="font-size:26px;margin-bottom:12px">Desejo surfado</h2>
+      <p style="font-size:15px;color:#6B7F73;line-height:1.6;max-width:300px;margin:0 auto 40px">Acabaste de provar que consegues estar com um desejo sem reagir a ele. Isso não é força de vontade — é aprendizagem.</p>
+      <button class="btn btn-amber" onclick="renderHome()">Voltar ao início</button>
+    </div>
+  </div>`;
+}
+
+// -- Smoke Log --
+let smStep=0, smTrigger=null, smDesire=5, smTaste=null, smSmell=null, smSat=5;
+
+function startSmoke(){smStep=0;smTrigger=null;smDesire=5;smTaste=null;smSmell=null;smSat=5;renderSmoke()}
+
+function renderSmoke(){
+  if(smStep===0) renderSM0();
+  else if(smStep===1) renderSM1();
+  else if(smStep===2) renderSM2();
+  else if(smStep===3) renderSM3();
+}
+
+function smHeader(){
+  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <p style="font-size:12px;color:#6B7F73;text-transform:uppercase;letter-spacing:1px">Fumar com atenção</p>
+    <button class="close-btn" onclick="renderHome()">✕</button>
+  </div>${dots(4,smStep)}`;
+}
+
+function renderSM0(){
+  const userTriggers=TRIGGERS.filter(t=>data.profile.triggers.includes(t.id));
+  app.innerHTML=`<div class="screen">
+    ${smHeader()}
+    <div class="fade-up" style="padding-top:8px">
+      <h2 class="serif" style="font-size:22px;margin-bottom:8px">O que te levou a fumar?</h2>
+      <p style="font-size:14px;color:#6B7F73;margin-bottom:20px">Sem julgamento — só informação.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px">
+        ${userTriggers.map(t=>`<div class="trigger-chip ${smTrigger===t.id?'selected':''}" data-trig="${t.id}">
+          <span style="font-size:18px">${t.icon}</span><span>${t.label}</span>
+        </div>`).join('')}
+        <div class="trigger-chip ${smTrigger==='other'?'selected':''}" data-trig="other">
+          <span style="font-size:18px">❓</span><span>Outro</span>
+        </div>
+      </div>
+      <button id="smBtn0" class="btn btn-primary" ${smTrigger?'':'disabled'} onclick="smStep=1;renderSmoke()">Continuar</button>
+    </div>
+  </div>`;
+  document.querySelectorAll('[data-trig]').forEach(el=>{
+    el.addEventListener('click',()=>{smTrigger=el.dataset.trig;renderSM0()});
+  });
+}
+
+function renderSM1(){
+  app.innerHTML=`<div class="screen">
+    ${smHeader()}
+    <div class="fade-up" style="text-align:center;padding-top:16px">
+      <h2 class="serif" style="font-size:22px;margin-bottom:8px">Quanto querias este cigarro?</h2>
+      <p style="font-size:14px;color:#6B7F73;margin-bottom:32px">Antes de acender, qual era a intensidade?</p>
+      <div class="serif" style="font-size:48px;color:#D4956A;margin-bottom:8px" id="desVal">${smDesire}</div>
+      <input type="range" min="1" max="10" value="${smDesire}" id="desRange">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:#6B7F73;margin-bottom:32px"><span>Pouco</span><span>Muito</span></div>
+      <button class="btn btn-primary" onclick="smStep=2;renderSmoke()">Continuar</button>
+    </div>
+  </div>`;
+  $('desRange').addEventListener('input',e=>{smDesire=+e.target.value;$('desVal').textContent=smDesire});
+}
+
+function renderSM2(){
+  app.innerHTML=`<div class="screen">
+    ${smHeader()}
+    <div class="fade-up" style="padding-top:8px">
+      <h2 class="serif" style="font-size:22px;margin-bottom:4px">Agora a parte importante</h2>
+      <p style="font-size:14px;color:#6B7F73;margin-bottom:24px">Qual foi o sabor real deste cigarro?</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:28px">
+        ${TASTES.map(t=>`<div class="trigger-chip ${smTaste===t.id?'selected':''}" style="justify-content:center" data-taste="${t.id}">${t.label}</div>`).join('')}
+      </div>
+      <p style="font-size:14px;color:#6B7F73;margin-bottom:16px">E o cheiro — nas mãos, na roupa?</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px">
+        ${SMELLS.map(s=>`<div class="trigger-chip ${smSmell===s.id?'selected':''}" style="justify-content:center" data-smell="${s.id}">${s.label}</div>`).join('')}
+      </div>
+      <button id="smBtn2" class="btn btn-primary" ${smTaste&&smSmell?'':'disabled'} onclick="smStep=3;renderSmoke()">Continuar</button>
+    </div>
+  </div>`;
+  document.querySelectorAll('[data-taste]').forEach(el=>{el.addEventListener('click',()=>{smTaste=el.dataset.taste;renderSM2()})});
+  document.querySelectorAll('[data-smell]').forEach(el=>{el.addEventListener('click',()=>{smSmell=el.dataset.smell;renderSM2()})});
+}
+
+function renderSM3(){
+  const clr=smSat<=4?'#7BA98F':'#D4956A';
+  const discrepancy=smSat<smDesire;
+  app.innerHTML=`<div class="screen">
+    ${smHeader()}
+    <div class="fade-up" style="text-align:center;padding-top:16px">
+      <h2 class="serif" style="font-size:22px;margin-bottom:8px">Valeu a pena?</h2>
+      <p style="font-size:14px;color:#6B7F73;margin-bottom:32px">A satisfação real — não a que esperavas, a que tiveste.</p>
+      <div class="serif" style="font-size:48px;color:${clr};margin-bottom:8px" id="satVal">${smSat}/10</div>
+      <input type="range" min="1" max="10" value="${smSat}" id="satRange">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:#6B7F73;margin-bottom:16px"><span>Nada</span><span>Muito</span></div>
+      ${discrepancy?`<div class="card" style="background:#E8F0EB;text-align:left;margin-bottom:24px">
+        <p style="font-size:14px;color:#3D6B50;line-height:1.5">Repara nisto: querias ${smDesire}/10 mas a satisfação real foi ${smSat}/10. O teu cérebro está a tomar nota desta diferença.</p>
+      </div>`:'<div style="margin-bottom:24px"></div>'}
+      <button class="btn btn-amber" onclick="saveSmoke()">Registar</button>
+    </div>
+  </div>`;
+  $('satRange').addEventListener('input',e=>{smSat=+e.target.value;renderSM3()});
+}
+
+function saveSmoke(){
+  data.smokeLogs.push({id:Date.now().toString(),date:new Date().toISOString(),trigger:smTrigger,desireBefore:smDesire,taste:smTaste,smell:smSmell,satisfaction:smSat});
+  save(data);
+  const n=data.smokeLogs.length;
+  app.innerHTML=`<div class="screen" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
+    <div class="fade-up">
+      <div style="font-size:56px;margin-bottom:24px">📝</div>
+      <h2 class="serif" style="font-size:26px;margin-bottom:12px">Registado</h2>
+      <p style="font-size:15px;color:#6B7F73;line-height:1.6;max-width:300px;margin:0 auto 16px">Este cigarro agora é informação. O teu cérebro está a comparar a promessa com a realidade — e a tirar as suas conclusões.</p>
+      ${n>=3?`<div class="card" style="margin-bottom:24px;text-align:left;border-left:3px solid #7BA98F">
+        <p style="font-size:13px;color:#3D6B50;line-height:1.5">Já registaste ${n} cigarros com atenção. Cada um é um passo no desencanto — o processo que permite ao teu cérebro atualizar o valor real do hábito.</p>
+      </div>`:'<div style="margin-bottom:24px"></div>'}
+      <button class="btn btn-amber" onclick="renderHome()">Voltar ao início</button>
+    </div>
+  </div>`;
+}
+
+// -- History --
+function renderHistory(){
+  const all=[
+    ...data.smokeLogs.map(s=>({...s,type:"smoke"})),
+    ...data.cravingSurfs.map(c=>({...c,type:"surf"}))
+  ].sort((a,b)=>new Date(b.date)-new Date(a.date));
+
+  let entries;
+  if(all.length===0){
+    entries=`<div style="text-align:center;padding:60px 0">
+      <div style="font-size:40px;margin-bottom:16px">📝</div>
+      <p style="font-size:15px;color:#6B7F73">Ainda não há registos. O teu primeiro momento de observação vai aparecer aqui.</p>
+    </div>`;
+  } else {
+    entries=all.map(e=>{
+      const isSurf=e.type==="surf";
+      const dotClr=isSurf?'#3D6B50':'#D4956A';
+      const label=isSurf?'Desejo surfado':'Cigarro consciente';
+      let detail;
+      if(isSurf){
+        const zone=BODY_ZONES.find(z=>z.id===e.bodyZone)?.label||"—";
+        const ch=e.intensityChange==="stronger"?"aumentou":e.intensityChange==="same"?"igual":"diminuiu";
+        const em=emotObj(e.emotion);
+        detail=`Zona: ${zone} · Intensidade: ${ch}${em?` · ${em.icon} ${em.label}`:''}`;
+      } else {
+        const disc=e.satisfaction<e.desireBefore?` <span style="color:#7BA98F;font-weight:500">↓ discrepância</span>`:'';
+        detail=`Gatilho: ${trigLabel(e.trigger)} · Desejo: ${e.desireBefore}/10 · Satisfação: ${e.satisfaction}/10${disc}`;
+      }
+      return `<div class="card" style="padding:16px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="entry-dot" style="background:${dotClr}"></div>
+            <span style="font-size:13px;font-weight:500;color:${dotClr}">${label}</span>
+          </div>
+          <span style="font-size:12px;color:#6B7F73">${fmtDate(e.date)}</span>
+        </div>
+        <div style="font-size:13px;color:#6B7F73;line-height:1.6">${detail}</div>
+      </div>`;
+    }).join('');
+  }
+
+  app.innerHTML=`<div class="screen">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+      <h2 class="serif" style="font-size:24px">Histórico</h2>
+      <button class="close-btn" onclick="renderHome()">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">${entries}</div>
+  </div>`;
+}
+
+// -- Reset --
+function resetData(){
+  if(confirm("Tens a certeza? Isto apaga todos os teus dados.")){
+    data={profile:{name:"",triggers:[],startDate:null,onboarded:false},smokeLogs:[],cravingSurfs:[]};
+    save(data);
+    obStep=0;obName="";obTriggers=[];
+    renderOnboarding();
+  }
+}
+
+// ─── Init ──────────────────────────────────────────
+if(data.profile.onboarded) renderHome();
+else renderOnboarding();
+
+// ─── Service Worker ────────────────────────────────
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js')
+    .then(()=>console.log('SW registered'))
+    .catch(e=>console.log('SW error',e));
+}
+</script>
+</body>
+</html>
